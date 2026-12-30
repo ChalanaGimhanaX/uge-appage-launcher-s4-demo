@@ -1,0 +1,1506 @@
+/* ==========================================================================
+   Uge Appage SMP Launcher — Portal & Four Seasons Views
+   Editorial styling scoped with .ps- prefix. Zero bento-box clutter.
+   ========================================================================== */
+
+#view-portal,
+#view-seasons {
+  width: 100%;
+  min-height: 100%;
+  color: var(--cream);
+}
+
+/* Cancel host main padding if the shell applies any so banners stay full-bleed */
+#app-main > #view-portal.is-active,
+#app-main > #view-seasons.is-active {
+  display: block;
+}
+
+/* Hairline inscription kicker matching ugeappagesmp.online */
+.ps-inscription {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: #ffdc94;
+}
+
+.ps-inscription::before,
+.ps-inscription::after {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: rgba(255, 220, 148, 0.58);
+  flex-shrink: 0;
+}
+
+.ps-inscription.ps-inscription-left::after {
+  display: none;
+}
+
+.ps-inscription.ps-inscription-muted {
+  color: var(--muted);
+}
+
+.ps-inscription.ps-inscription-muted::before,
+.ps-inscription.ps-inscription-muted::after {
+  background: var(--line-strong);
+}
+
+/* ==========================================================================
+   PORTAL — 1. Atmospheric Full-Bleed Hero Banner
+   ========================================================================== */
+
+.ps-hero {
+  position: relative;
+  min-height: 368px;
+  padding: 36px 40px 28px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 32px;
+  align-items: end;
+  background-color: var(--ink);
+}
+
+.ps-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 56% 78% at 82% 52%, rgba(var(--element-rgb), 0.18), transparent 68%),
+    radial-gradient(ellipse 70% 65% at 14% 12%, rgba(32, 201, 121, 0.14), transparent 62%),
+    linear-gradient(108deg, rgba(6, 16, 15, 0.94) 0%, rgba(6, 16, 15, 0.80) 40%, rgba(6, 16, 15, 0.44) 70%, rgba(6, 16, 15, 0.78) 100%),
+    linear-gradient(180deg, rgba(6, 16, 15, 0.34) 0%, rgba(6, 16, 15, 0.12) 48%, #06100f 100%),
+    url("./assets/season-four-key-art.jpg"),
+    linear-gradient(128deg, #0d2a22 0%, #071915 38%, #1d2219 72%, #06100f 100%);
+  background-size: cover, cover, cover, cover, cover, cover;
+  background-position: center, center, center, center, center 42%, center;
+  background-repeat: no-repeat;
+  transition: background-image 0.5s ease;
+}
+
+.ps-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 86% 68%, rgba(230, 179, 76, 0.11), transparent 46%);
+  pointer-events: none;
+}
+
+.ps-hero-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 4px;
+}
+
+.ps-hero-title {
+  margin: 14px 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 4.8vw, 68px);
+  font-weight: 700;
+  line-height: 0.93;
+  letter-spacing: -0.012em;
+  color: var(--cream-bright);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+}
+
+.ps-hero-sub {
+  margin: 0;
+  max-width: 560px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.56;
+  color: rgba(240, 234, 217, 0.84);
+}
+
+.ps-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.ps-btn-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid rgba(154, 255, 204, 0.52);
+  border-radius: 3px;
+  background: linear-gradient(155deg, rgba(120, 224, 143, 0.95), rgba(32, 201, 121, 0.92));
+  color: #041d12;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 26px rgba(32, 201, 121, 0.22);
+}
+
+.ps-btn-enter svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ps-btn-enter:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(32, 201, 121, 0.30);
+}
+
+.ps-btn-enter:active {
+  transform: translateY(0);
+}
+
+.ps-btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: rgba(6, 16, 15, 0.52);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.ps-btn-quiet svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ps-btn-quiet:hover {
+  border-color: rgba(255, 218, 128, 0.55);
+  color: var(--cream-bright);
+  background: rgba(16, 38, 33, 0.72);
+}
+
+/* Inline Telemetry Ledger — separated by vertical 1px hairlines, NOT boxed pills */
+.ps-telemetry {
+  margin-top: 26px;
+  padding-top: 16px;
+  width: 100%;
+  max-width: 790px;
+  border-top: 1px solid var(--line-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: 12px;
+}
+
+.ps-telem-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 20px;
+  border-left: 1px solid var(--line-strong);
+  min-width: 0;
+}
+
+.ps-telem-item:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ps-telem-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ps-telem-value,
+.ps-telem-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--cream-bright);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ps-telem-action {
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.ps-telem-action:hover {
+  color: var(--sun);
+}
+
+.ps-telem-action svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.ps-telem-action:hover svg {
+  color: var(--sun);
+}
+
+.ps-telem-value.is-text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ps-telem-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.ps-telem-dot.is-muted {
+  background: var(--muted-dim);
+}
+
+/* Right side grounded 3D voxel stage */
+.ps-hero-stage {
+  position: relative;
+  z-index: 2;
+  height: 284px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ps-floor-ring {
+  position: absolute;
+  bottom: 28px;
+  width: 146px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--element-rgb), 0.44);
+  background: radial-gradient(ellipse, rgba(var(--element-rgb), 0.22) 0%, rgba(6, 16, 15, 0) 72%);
+  box-shadow: 0 0 28px rgba(var(--element-rgb), 0.18);
+  pointer-events: none;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.ps-floor-ring::after {
+  content: "";
+  position: absolute;
+  inset: 5px 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 218, 128, 0.22);
+}
+
+.ps-voxel-mount {
+  position: relative;
+  z-index: 2;
+  width: 210px;
+  height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  pointer-events: none;
+}
+
+.ps-stage-caption {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.ps-hero-stage:hover .ps-stage-caption {
+  color: var(--cream-bright);
+}
+
+.ps-stage-caption span.ps-sep {
+  color: var(--muted-dim);
+}
+
+/* Subtle fallback avatar if renderVoxelCharacter isn't ready */
+.ps-stage-fallback {
+  width: 84px;
+  height: 150px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(var(--element-rgb), 0.2), rgba(6, 16, 15, 0.8));
+}
+
+/* ==========================================================================
+   PORTAL — 2. Four Elemental Nations Panoramic Accordion
+   ========================================================================== */
+
+.ps-nations-section {
+  padding: 28px 40px 28px;
+  background: var(--ink);
+}
+
+.ps-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.ps-section-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ps-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--cream-bright);
+}
+
+.ps-section-meta {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ps-section-meta strong {
+  color: var(--element);
+  font-weight: 700;
+}
+
+.ps-banners {
+  display: flex;
+  gap: 10px;
+  min-height: 304px;
+  align-items: stretch;
+}
+
+.ps-banner {
+  --n-color: #77dfff;
+  --n-rgb: 119, 223, 255;
+  --n-slice: 0%;
+  --n-fallback: linear-gradient(160deg, #0b2d38, #07191f 58%, #040d0f 100%);
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 304px;
+  overflow: hidden;
+  border-radius: 3px;
+  border: 1px solid rgba(221, 239, 228, 0.13);
+  background: #06100f;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px 22px;
+  text-align: left;
+  transition:
+    flex 0.52s cubic-bezier(0.22, 0.72, 0.26, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.ps-banner:hover {
+  border-color: rgba(var(--n-rgb), 0.42);
+}
+
+.ps-banner.is-active {
+  flex: 1.85 1 0;
+  border-color: rgba(var(--n-rgb), 0.58);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--n-rgb), 0.18),
+    0 18px 40px rgba(0, 0, 0, 0.46);
+}
+
+.ps-banner:focus-visible {
+  outline: 2px solid var(--n-color);
+  outline-offset: 2px;
+}
+
+.ps-banner-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    url("./assets/four-realms.jpg"),
+    var(--n-fallback);
+  background-size: 400% auto, cover;
+  background-position-x: var(--n-slice), center;
+  background-position-y: 28%, center;
+  background-repeat: no-repeat;
+  filter: saturate(0.72) brightness(0.70);
+  transform: scale(1.001);
+  transition:
+    transform 0.65s cubic-bezier(0.22, 0.72, 0.26, 1),
+    filter 0.45s ease;
+}
+
+.ps-banner:hover .ps-banner-art {
+  filter: saturate(0.92) brightness(0.84);
+}
+
+.ps-banner.is-active .ps-banner-art {
+  filter: saturate(1.06) brightness(0.92);
+  transform: scale(1.028);
+}
+
+.ps-banner-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(4, 16, 14, 0.44) 0%, transparent 24%),
+    linear-gradient(transparent 18%, rgba(4, 21, 17, 0.48) 52%, rgba(3, 16, 14, 0.96) 96%);
+  pointer-events: none;
+}
+
+.ps-banner-scrim::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--n-color);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.ps-banner.is-active .ps-banner-scrim::after {
+  opacity: 0.92;
+}
+
+.ps-banner-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ps-banner-roman {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(255, 244, 223, 0.62);
+}
+
+.ps-banner-state {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--n-color);
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.ps-banner.is-active .ps-banner-state {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ps-banner-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.ps-sigil {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #ffda80;
+  background: rgba(6, 16, 15, 0.56);
+  display: grid;
+  place-items: center;
+  color: #ffda80;
+  margin-bottom: 14px;
+  transition: box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+}
+
+.ps-sigil svg {
+  width: 19px;
+  height: 19px;
+}
+
+.ps-banner.is-active .ps-sigil {
+  background: rgba(var(--n-rgb), 0.14);
+  box-shadow: 0 0 22px rgba(var(--n-rgb), 0.24);
+}
+
+.ps-banner-el {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--n-color);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.ps-banner-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  color: var(--cream-bright);
+  transition: font-size 0.35s ease;
+}
+
+.ps-banner.is-active .ps-banner-name {
+  font-size: 38px;
+}
+
+.ps-banner-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.22, 0.72, 0.26, 1),
+    opacity 0.32s ease,
+    margin-top 0.35s ease;
+  width: 100%;
+}
+
+.ps-banner-expand-inner {
+  overflow: hidden;
+}
+
+.ps-banner.is-active .ps-banner-expand {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.ps-banner-quote {
+  margin: 0 0 14px;
+  max-width: 340px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(240, 234, 217, 0.86);
+}
+
+.ps-attune-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(var(--n-rgb), 0.56);
+  background: rgba(6, 16, 15, 0.62);
+  color: var(--cream-bright);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ps-attune-btn:hover {
+  background: rgba(var(--n-rgb), 0.2);
+}
+
+.ps-attune-btn.is-attuned {
+  height: auto;
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--n-rgb), 0.48);
+  border-radius: 0;
+  background: transparent;
+  color: var(--n-color);
+  cursor: default;
+}
+
+.ps-attune-btn.is-attuned:hover {
+  background: transparent;
+}
+
+.ps-attune-btn svg {
+  width: 12px;
+  height: 12px;
+  color: var(--n-color);
+  flex-shrink: 0;
+  display: block;
+}
+
+/* ==========================================================================
+   PORTAL — 3. Open Editorial Ledger (Dispatches & Saved Servers)
+   ========================================================================== */
+
+.ps-ledger-section {
+  padding: 28px 40px 42px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(9, 23, 20, 0.52), var(--ink));
+}
+
+.ps-ledger-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.ps-col-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.ps-col-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cream-bright);
+}
+
+.ps-col-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.ps-col-link svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ps-col-link:hover {
+  color: var(--sun);
+}
+
+.ps-col-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dispatches list */
+.ps-dispatch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ps-dispatch-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 24px;
+  gap: 16px;
+  align-items: center;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s ease, padding-left 0.2s ease;
+}
+
+.ps-dispatch-row:hover {
+  background: rgba(221, 239, 228, 0.03);
+  padding-left: 10px;
+}
+
+.ps-dispatch-date {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ps-dispatch-main {
+  min-width: 0;
+}
+
+.ps-dispatch-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--cream-bright);
+  transition: color 0.18s ease;
+}
+
+.ps-dispatch-row:hover .ps-dispatch-title {
+  color: var(--sun);
+}
+
+.ps-dispatch-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ps-dispatch-arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--muted-dim);
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  transition: color 0.18s ease, transform 0.2s ease;
+}
+
+.ps-dispatch-arrow svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ps-dispatch-row:hover .ps-dispatch-arrow {
+  color: var(--sun);
+  transform: translate(2px, -2px);
+}
+
+/* Saved Servers ledger */
+.ps-server-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ps-server-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ps-server-info {
+  min-width: 0;
+}
+
+.ps-server-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--cream-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-server-addr {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-server-join {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.ps-server-join:hover {
+  border-color: var(--green);
+  background: rgba(120, 224, 143, 0.12);
+  color: var(--cream-bright);
+}
+
+.ps-server-del {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted-dim);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.ps-server-del:hover {
+  color: var(--danger);
+  background: rgba(239, 107, 107, 0.1);
+}
+
+.ps-server-del svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ps-server-empty {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted-dim);
+}
+
+.ps-add-server-form {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.ps-inline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ps-inline-field label {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.ps-inline-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cream-bright);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.ps-inline-input.is-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.ps-inline-input::placeholder {
+  color: var(--muted-dim);
+}
+
+.ps-inline-input:focus {
+  border-bottom-color: var(--element);
+}
+
+.ps-add-server-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: rgba(16, 38, 33, 0.45);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.ps-add-server-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ps-add-server-btn:hover {
+  border-color: var(--sun);
+  color: var(--sun);
+  background: rgba(230, 179, 76, 0.08);
+}
+
+/* ==========================================================================
+   FOUR SEASONS — Editorial 4-Season Monograph & World Archive
+   ========================================================================== */
+
+.ps-chapter-nav {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(12, 29, 25, 0.42), rgba(6, 16, 15, 0.85));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ps-chapter-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ps-chapter-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 54px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.22s ease;
+}
+
+.ps-chapter-tab:hover {
+  color: var(--cream);
+}
+
+.ps-chapter-tab.is-active {
+  color: var(--cream-bright);
+}
+
+.ps-chapter-tab .ps-ch-num {
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.ps-chapter-tab .ps-ch-sep {
+  color: var(--muted-dim);
+}
+
+.ps-chapter-tab .ps-ch-live {
+  margin-left: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.ps-chapter-ink {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--element));
+  transition:
+    transform 0.36s cubic-bezier(0.22, 0.72, 0.26, 1),
+    width 0.36s cubic-bezier(0.22, 0.72, 0.26, 1);
+  pointer-events: none;
+}
+
+/* Chapter Feature Spread */
+.ps-chapter-hero {
+  position: relative;
+  min-height: 344px;
+  padding: 46px 40px 38px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--ink);
+}
+
+.ps-chapter-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--ink);
+  background-size: cover, cover;
+  background-position: center 42%, center;
+  background-repeat: no-repeat;
+  transition: background-image 0.45s ease;
+}
+
+.ps-chapter-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(104deg, rgba(6, 16, 15, 0.94) 0%, rgba(6, 16, 15, 0.76) 46%, rgba(6, 16, 15, 0.34) 84%, rgba(6, 16, 15, 0.56) 100%),
+    linear-gradient(180deg, rgba(6, 16, 15, 0.22) 0%, rgba(6, 16, 15, 0.14) 44%, #06100f 100%);
+  pointer-events: none;
+}
+
+.ps-chapter-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.ps-chapter-title {
+  margin: 14px 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.6vw, 62px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  color: var(--cream-bright);
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.5);
+}
+
+.ps-chapter-sub {
+  margin: 0;
+  max-width: 600px;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: rgba(240, 234, 217, 0.85);
+}
+
+.ps-chapter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Chapter Content Grid */
+.ps-chapter-body {
+  padding: 32px 40px 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.9fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.ps-chronicle-prose {
+  margin: 14px 0 24px;
+  font-size: 14.5px;
+  line-height: 1.66;
+  color: rgba(240, 234, 217, 0.82);
+  max-width: 66ch;
+}
+
+.ps-milestone-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ps-milestone-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ps-milestone-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  padding-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-milestone-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cream-bright);
+  line-height: 1.2;
+}
+
+.ps-milestone-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Specification Ledger */
+.ps-spec-list {
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.ps-spec-row {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.ps-spec-row dt {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.ps-spec-row dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--cream-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-spec-row dd.is-mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+/* Photographic Plate Strip */
+.ps-gallery-section {
+  padding: 0 40px 48px;
+}
+
+.ps-gallery-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ps-gallery-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.ps-gallery-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ps-gallery-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ps-gallery-grid.cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+}
+
+.ps-plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ps-plate-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, #102621, #071311 65%, #16221b);
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.25s ease;
+}
+
+.ps-plate-frame:hover {
+  border-color: rgba(255, 218, 128, 0.5);
+}
+
+.ps-plate-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 0.72, 0.26, 1), filter 0.35s ease;
+  filter: brightness(0.92);
+}
+
+.ps-plate-frame:hover img {
+  transform: scale(1.035);
+  filter: brightness(1);
+}
+
+.ps-plate-frame.is-fallback {
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.ps-plate-fallback-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 218, 128, 0.72);
+}
+
+.ps-plate-fallback-title {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.ps-plate-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ps-plate-caption strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--cream-bright);
+}
+
+.ps-plate-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+}
+
+/* Lightbox Overlay */
+.ps-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(3, 9, 8, 0.92);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.ps-lightbox.is-open {
+  display: flex;
+}
+
+.ps-lightbox-dialog {
+  max-width: 1120px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ps-lightbox-img {
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border: 1px solid var(--line-strong);
+  background: #040b0a;
+}
+
+.ps-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ps-lightbox-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--cream-bright);
+}
+
+.ps-lightbox-close {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: rgba(12, 29, 25, 0.8);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ps-lightbox-close:hover {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+/* Responsive safeguards */
+@media (max-width: 1080px) {
+  .ps-hero {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    padding: 30px 28px 26px;
+  }
+
+  .ps-nations-section,
+  .ps-ledger-section,
+  .ps-chapter-nav,
+  .ps-chapter-hero,
+  .ps-chapter-body,
+  .ps-gallery-section {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .ps-ledger-grid,
+  .ps-chapter-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 860px) {
+  .ps-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ps-hero-stage {
+    height: 220px;
+    align-items: flex-start;
+  }
+
+  .ps-banners {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ps-banner,
+  .ps-banner.is-active {
+    flex: none;
+    min-height: 180px;
+  }
+
+  .ps-banner.is-active {
+    min-height: 240px;
+  }
+
+  .ps-gallery-grid.cols-3,
+  .ps-gallery-grid.cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
