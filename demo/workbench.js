@@ -212,6 +212,7 @@
     dragStartYaw: 0,
     dragStartPitch: 0,
 
+    modpackQuery: "",
     logFilter: "ALL",
     logQuery: "",
 
@@ -1895,12 +1896,25 @@
         '<div class="wb-settings-section-label">Launcher</div>' +
         '<div class="wb-setting-row">' +
           "<div>" +
+            '<span class="wb-setting-label">Advanced Mode</span>' +
+            '<span class="wb-setting-desc">Show the curated Modpack list and live Console telemetry tabs in the sidebar.</span>' +
+          "</div>" +
+          '<button type="button" role="switch" aria-checked="' + (settings.advancedMode ? "true" : "false") + '" aria-label="Toggle Advanced Mode" class="wb-switch' + (settings.advancedMode ? " is-on" : "") + '" id="wb-set-advanced">' +
+            '<span class="wb-switch-thumb"></span>' +
+          "</button>" +
+        "</div>" +
+
+        '<div class="wb-setting-row">' +
+          "<div>" +
             '<span class="wb-setting-label">Launcher Updates</span>' +
             '<span class="wb-setting-desc">Uge Appage Launcher v0.7.0 · Stable channel (Windows x64).</span>' +
           "</div>" +
-          '<button type="button" class="wb-btn" id="wb-check-updates">' +
-            ICONS.refresh + "<span>Check Now</span>" +
-          "</button>" +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<button type="button" class="wb-btn wb-btn-ghost" id="wb-release-notes"><span>Release Notes</span></button>' +
+            '<button type="button" class="wb-btn" id="wb-check-updates">' +
+              ICONS.refresh + "<span>Check Now</span>" +
+            "</button>" +
+          "</div>" +
         "</div>" +
       "</div>";
 
@@ -1983,12 +1997,140 @@
       });
     }
 
+    var advBtn = root.querySelector("#wb-set-advanced");
+    if (advBtn) {
+      advBtn.addEventListener("click", function () {
+        var next = !(App.state.settings && App.state.settings.advancedMode);
+        App.updateSetting("advancedMode", next);
+        advBtn.classList.toggle("is-on", next);
+        advBtn.setAttribute("aria-checked", next ? "true" : "false");
+        App.toast(next ? "Advanced Mode enabled" : "Advanced Mode disabled");
+        flashAutoSave();
+      });
+    }
+
+    var notesBtn = root.querySelector("#wb-release-notes");
+    if (notesBtn) {
+      notesBtn.addEventListener("click", function () {
+        App.openModal("whatsnew");
+      });
+    }
+
     var updBtn = root.querySelector("#wb-check-updates");
     if (updBtn) {
       updBtn.addEventListener("click", function () {
         App.openModal("updater");
       });
     }
+  }
+
+  /* ------------------------------------------------------------------------
+     VIEW: #view-modpack ("Modpack" — Advanced Mode only)
+     ------------------------------------------------------------------------ */
+  function renderModpack() {
+    var root = document.getElementById("view-modpack");
+    if (!root) return;
+
+    var inst = (App.state.instances && App.state.instances[0]) || {
+      id: "inst-s4",
+      name: "Season 4 · Elemental Pack",
+      loader: "fabric",
+      version: "1.21.4",
+      mods: []
+    };
+    var mods = Array.isArray(inst.mods) ? inst.mods : [];
+    var q = ui.modpackQuery.trim().toLowerCase();
+    var filtered = mods
+      .map(function (m, idx) { return { mod: m, idx: idx }; })
+      .filter(function (entry) {
+        if (!q) return true;
+        var hay = (entry.mod.name + " " + (entry.mod.file || "") + " " + (entry.mod.author || "") + " " + (entry.mod.category || "")).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+
+    var enabledCount = mods.filter(function (m) { return m.enabled !== false; }).length;
+
+    var rowsHtml = filtered
+      .map(function (entry) {
+        var m = entry.mod;
+        var on = m.enabled !== false;
+        return (
+          '<div class="wb-mp-row' + (on ? "" : " is-disabled") + '">' +
+            '<div class="wb-mp-info">' +
+              '<div class="wb-mp-title-line">' +
+                '<span class="wb-mp-name">' + esc(m.name) + "</span>" +
+                '<span class="wb-mp-cat">' + esc(m.category || "Mod") + "</span>" +
+              "</div>" +
+              '<span class="wb-mp-file mono">' + esc(m.file || "") + (m.author ? " · " + esc(m.author) : "") + "</span>" +
+            "</div>" +
+            '<button type="button" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="Toggle ' + esc(m.name) + '" class="wb-switch' + (on ? " is-on" : "") + '" data-mp-toggle="' + entry.idx + '">' +
+              '<span class="wb-switch-thumb"></span>' +
+            "</button>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    root.innerHTML =
+      '<div class="wb-modpack">' +
+        '<header class="wb-modpack-head">' +
+          "<div>" +
+            '<span class="wb-kicker">Season IV Pack · Fabric ' + esc(inst.version || "1.21.4") + "</span>" +
+            '<div class="wb-title-row">' +
+              '<h1 class="wb-heading">Modpack</h1>' +
+              '<span class="wb-counter">' + enabledCount + " / " + mods.length + " enabled</span>" +
+            "</div>" +
+          "</div>" +
+          '<button type="button" class="wb-btn" id="wb-mp-sync">' +
+            ICONS.refresh + "<span>Verify / Sync Pack</span>" +
+          "</button>" +
+        "</header>" +
+        '<div class="wb-modpack-bar">' +
+          '<div class="wb-search-wrap" style="padding:6px 0;max-width:340px;width:100%">' +
+            ICONS.search +
+            '<input type="search" id="wb-mp-search" class="wb-input" style="height:30px" placeholder="Filter mods, shaders, packs..." value="' + esc(ui.modpackQuery) + '" />' +
+          "</div>" +
+        "</div>" +
+        '<div class="wb-mp-list">' +
+          (rowsHtml || '<div class="wb-empty" style="border-bottom:0">No mods match your filter.</div>') +
+        "</div>" +
+      "</div>";
+
+    var syncBtn = root.querySelector("#wb-mp-sync");
+    if (syncBtn) {
+      syncBtn.addEventListener("click", function () {
+        if (typeof App.enqueueDownload === "function") {
+          App.enqueueDownload("Season IV Pack Sync (" + inst.version + ")", 18.4, function () {
+            App.toast("Season IV modpack verified");
+          });
+        } else {
+          App.toast("Season IV modpack verified");
+        }
+      });
+    }
+
+    var searchEl = root.querySelector("#wb-mp-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", function () {
+        var pos = searchEl.selectionStart;
+        ui.modpackQuery = searchEl.value;
+        renderModpack();
+        var next = document.getElementById("wb-mp-search");
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch (err) {}
+        }
+      });
+    }
+
+    root.querySelectorAll("[data-mp-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-mp-toggle"), 10);
+        if (!isNaN(idx) && typeof App.toggleMod === "function") {
+          App.toggleMod(inst.id, idx);
+        }
+      });
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -2051,8 +2193,10 @@
         '<header class="wb-logs-head">' +
           '<div class="wb-logs-title-group">' +
             '<span class="wb-kicker">Telemetry</span>' +
-            "<h2>Console</h2>" +
-            '<span class="wb-counter">' + filtered.length + " / " + all.length + " entries</span>" +
+            '<div class="wb-title-row">' +
+              "<h2>Console</h2>" +
+              '<span class="wb-counter">' + filtered.length + " / " + all.length + " entries</span>" +
+            "</div>" +
           "</div>" +
           '<div class="wb-subtools">' +
             '<button type="button" class="wb-btn wb-btn-sm" id="wb-logs-copy">' + ICONS.copy + "<span>Copy All</span></button>" +
@@ -2129,17 +2273,15 @@
   }
 
   function renderAll() {
-    safeRender(renderLibrary);
-    safeRender(renderBrowse);
     safeRender(renderSkins);
     safeRender(renderSettings);
+    safeRender(renderModpack);
     safeRender(renderLogs);
   }
 
   if (typeof App.on === "function") {
     App.on("instances", function () {
-      safeRender(renderLibrary);
-      safeRender(renderBrowse);
+      safeRender(renderModpack);
     });
     App.on("logs", function () {
       safeRender(renderLogs);

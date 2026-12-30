@@ -20,12 +20,12 @@
     },
     stonfall: {
       id: "stonfall",
-      name: "Stonfall",
+      name: "Stonefall",
       element: "Earth",
       hex: "#e7bd80",
       rgb: "231, 189, 128",
       tag: "Cliffs and stone",
-      quote: "Steep cliffs shelter a fortress cut into the rock. Climb the stone paths of Stonfall.",
+      quote: "Steep cliffs shelter a fortress cut into the rock. Climb the stone paths of Stonefall.",
       slice: "33.333%",
       preset: "Granite Bastion · Earth Bending"
     },
@@ -464,7 +464,7 @@
       },
       {
         id: "skin-stonfall",
-        name: "Stonfall Warden",
+        name: "Stonefall Warden",
         nation: "stonfall",
         arms: "classic",
         preset: true,
@@ -675,6 +675,7 @@
       voiceChatEnabled: true,
       homePose: "idle",
       discordRpc: true,
+      advancedMode: false,
       autoCheckUpdates: true,
       closeOnLaunch: false
     },
@@ -768,8 +769,6 @@
     document.documentElement.style.setProperty("--element-rgb", n.rgb);
     var shell = document.getElementById("app-shell");
     if (shell) shell.setAttribute("data-nation", n.id);
-    var nameEl = document.getElementById("rail-nation-name");
-    if (nameEl) nameEl.textContent = n.name + " · " + n.element;
   }
 
   function setNation(nationId) {
@@ -780,6 +779,19 @@
     }
     state.nation = nationId;
     applyNationTheme(nationId);
+    // Sync worn skin to the chosen nation preset unless wearing a custom imported PNG
+    var worn = getWornSkin();
+    if (!worn || worn.preset !== false) {
+      var targetSkinId = "skin-" + nationId;
+      for (var i = 0; i < state.skins.length; i++) {
+        if (state.skins[i].id === targetSkinId) {
+          state.wornSkinId = targetSkinId;
+          renderDockAvatar();
+          emit("skin", state.skins[i]);
+          break;
+        }
+      }
+    }
     log("PORTAL", "Attuned launcher accent to " + NATIONS[nationId].name + " (" + NATIONS[nationId].element + ").");
     toast("Attuned to " + NATIONS[nationId].name);
     emit("nation", NATIONS[nationId]);
@@ -978,6 +990,7 @@
     if (!inst || !inst.mods || !inst.mods[modIndex]) return;
     var mod = inst.mods[modIndex];
     mod.enabled = !mod.enabled;
+    updateRailCounts();
     log("SYNC", (mod.enabled ? "Enabled " : "Disabled ") + mod.file + " in '" + inst.name + "'.");
     emit("instances", state.instances);
   }
@@ -1010,8 +1023,25 @@
     if (key === "homePose") {
       state.skinPose = val;
     }
+    if (key === "advancedMode") {
+      syncAdvancedMode();
+    }
     log("INFO", "Setting updated: " + key + " = " + String(val));
     emit("settings", { key: key, value: val, settings: state.settings });
+  }
+
+  function syncAdvancedMode() {
+    var enabled = !!state.settings.advancedMode;
+    var advGroup = document.getElementById("rail-advanced-group");
+    if (advGroup) advGroup.hidden = !enabled;
+    var packBtn = document.getElementById("dock-pack-btn");
+    if (packBtn) {
+      packBtn.classList.toggle("is-clickable", enabled);
+      packBtn.title = enabled ? "Open Modpack view" : "Season IV · Fabric 1.21.4";
+    }
+    if (!enabled && (state.view === "modpack" || state.view === "logs")) {
+      navigate("settings");
+    }
   }
 
   var launchTimer = null;
@@ -1046,7 +1076,7 @@
         window.clearInterval(launchTimer);
         launchTimer = null;
         if (btn) btn.classList.remove("is-launching");
-        if (lbl) lbl.textContent = "ENTER SEASON IV";
+        if (lbl) lbl.textContent = "PLAY SEASON IV";
         return;
       }
       if (lbl) lbl.textContent = cur.label;
@@ -1111,10 +1141,12 @@
   }
 
   function updateDockQueue() {
+    var btn = document.getElementById("dock-queue-btn");
     var lbl = document.getElementById("dock-queue-label");
     var fill = document.getElementById("dock-queue-fill");
     if (!lbl || !fill) return;
     var active = state.downloads.filter(function (d) { return d.status === "downloading"; });
+    if (btn) btn.classList.toggle("is-busy", active.length > 0);
     if (active.length === 0) {
       var doneCount = state.downloads.length;
       lbl.textContent = doneCount > 0 ? doneCount + " done" : "Idle";
@@ -1432,7 +1464,6 @@
     if (id === "accounts") renderAccountsModal(host);
     else if (id === "updater") renderUpdaterModal(host);
     else if (id === "whatsnew") renderWhatsNewModal(host);
-    else if (id === "new-instance") renderNewInstanceModal(host);
     else return;
     host.hidden = false;
 
@@ -1656,10 +1687,10 @@
       + '<button class="tb-icon-btn" type="button" data-modal-close aria-label="Close">' + modalCloseSvg() + '</button>'
       + '</div>'
       + '<div class="modal-body">'
-      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">Four Elemental Nations</strong><div style="font-size:12.5px;color:var(--muted);">Attune launcher accents to Aquaris, Stonfall, Ashland, or Skyborn directly from the Portal banner strip.</div></div></div>'
-      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">Four Seasons Archive</strong><div style="font-size:12.5px;color:var(--muted);">Browse Season I Reborn through Season IV with one-click archive instance mounting and gallery views.</div></div></div>'
-      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">3D Skin Wardrobe</strong><div style="font-size:12.5px;color:var(--muted);">Interactive closed-cube voxel stage with layer toggles, pose dock, pointer drag rotation, and PNG import.</div></div></div>'
-      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">Unified Launch Dock</strong><div style="font-size:12.5px;color:var(--muted);">Quick instance switching, live play.ugeappagesmp.online player readout, and transfer queue drawer.</div></div></div>'
+      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">Focused Play Screen</strong><div style="font-size:12.5px;color:var(--muted);">One-click Play dock, balanced Java/Bedrock/Voice/Whitelist info grid, and compact nation selector.</div></div></div>'
+      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">Four Elemental Nations</strong><div style="font-size:12.5px;color:var(--muted);">Selecting Aquaris, Stonefall, Ashland, or Skyborn shifts the accent theme and syncs your 3D character preset.</div></div></div>'
+      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">3D Skin Wardrobe</strong><div style="font-size:12.5px;color:var(--muted);">Interactive voxel preview with orbit controls, layer toggles, pose animations, and PNG import.</div></div></div>'
+      + '<div class="hairline-row"><div><strong style="color:var(--cream-bright);">Optional Advanced Mode</strong><div style="font-size:12.5px;color:var(--muted);">Enable Advanced Mode in Settings to reveal the curated Modpack list and live Console telemetry.</div></div></div>'
       + '</div>'
       + '<div class="modal-foot"><button class="btn-secondary" type="button" data-modal-close>Close</button></div>'
       + '</div></div>';
@@ -1755,11 +1786,13 @@
   }
 
   function updateRailCounts() {
-    var instCount = document.getElementById("rail-count-instances");
-    var skinCount = document.getElementById("rail-count-skins");
+    var modCount = document.getElementById("rail-count-mods");
     var logCount = document.getElementById("rail-count-logs");
-    if (instCount) instCount.textContent = String(state.instances.length);
-    if (skinCount) skinCount.textContent = String(state.skins.length);
+    var inst = getInstance(state.defaultInstanceId);
+    if (modCount && inst && Array.isArray(inst.mods)) {
+      var enabled = inst.mods.filter(function (m) { return m.enabled !== false; }).length;
+      modCount.textContent = String(enabled);
+    }
     if (logCount) logCount.textContent = String(state.logs.length);
   }
 
@@ -1838,13 +1871,13 @@
       });
     }
 
-    // Rail nation cycler
-    var railNationBtn = document.getElementById("rail-nation-btn");
-    if (railNationBtn) {
-      railNationBtn.addEventListener("click", function () {
-        var idx = NATION_ORDER.indexOf(state.nation);
-        var next = NATION_ORDER[(idx + 1) % NATION_ORDER.length];
-        setNation(next);
+    // Dock pack pill opens Modpack when Advanced Mode is active
+    var packBtn = document.getElementById("dock-pack-btn");
+    if (packBtn) {
+      packBtn.addEventListener("click", function () {
+        if (state.settings.advancedMode) {
+          navigate("modpack");
+        }
       });
     }
 
@@ -1873,14 +1906,6 @@
         }
       });
     });
-
-    // Dock instance quick-switcher
-    var dockSel = document.getElementById("dock-instance-select");
-    if (dockSel) {
-      dockSel.addEventListener("change", function () {
-        setDefaultInstance(dockSel.value);
-      });
-    }
 
     // Dock launch button
     var launchBtn = document.getElementById("dock-launch-btn");
@@ -1967,7 +1992,7 @@
   // Initialize shell UI immediately (scripts are deferred so DOM is parsed)
   applyNationTheme(state.nation);
   syncDockAccount();
-  syncDockInstances();
+  syncAdvancedMode();
   updateRailCounts();
   updateDockQueue();
   renderDownloadDrawer();

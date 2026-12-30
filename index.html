@@ -54,13 +54,6 @@
             <path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/>
           </svg>
         </button>
-        <button id="tb-update-btn" class="tb-icon-btn" type="button" data-open-modal="updater" title="Check for updates" aria-label="Check for updates">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 8a5 5 0 1 1-1.35-3.42"/>
-            <path d="M13 2.5v2.7h-2.7"/>
-          </svg>
-          <span class="tb-update-dot" aria-hidden="true"></span>
-        </button>
 
         <div class="tb-win-controls" aria-label="Window controls">
           <button class="tb-win-btn" type="button" data-win="min" aria-label="Minimize window" title="Minimize">
@@ -82,7 +75,7 @@
       </div>
     </header>
 
-    <!-- 212px Editorial Left Navigation Spine -->
+    <!-- 188px Focused Left Navigation Rail -->
     <aside id="app-rail" class="app-rail" aria-label="Primary navigation">
       <div class="rail-brand">
         <img
@@ -99,42 +92,11 @@
 
       <nav class="rail-nav">
         <div class="rail-group">
-          <div class="rail-group-label">REALM</div>
           <button class="rail-item is-active" type="button" data-nav="portal">
             <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="9" r="6.5"/>
-              <path d="M9 2.5v13M2.5 9h13"/>
-              <circle cx="9" cy="9" r="2"/>
+              <path d="M6 4.2v9.6L13.5 9 6 4.2Z"/>
             </svg>
-            <span class="rail-label">Portal</span>
-            <span class="rail-count mono tabular">IV</span>
-          </button>
-          <button class="rail-item" type="button" data-nav="seasons">
-            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 4.5h12M3 9h12M3 13.5h8"/>
-              <path d="M13.5 11.5l1.8 2-1.8 2"/>
-            </svg>
-            <span class="rail-label">Four Seasons</span>
-            <span class="rail-count mono tabular" id="rail-count-seasons">4</span>
-          </button>
-        </div>
-
-        <div class="rail-group">
-          <div class="rail-group-label">WORKBENCH</div>
-          <button class="rail-item" type="button" data-nav="library">
-            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 2.2l6.2 3.5v6.6L9 15.8l-6.2-3.5V5.7L9 2.2Z"/>
-              <path d="M2.8 5.7L9 9.2l6.2-3.5M9 9.2v6.6"/>
-            </svg>
-            <span class="rail-label">Instances</span>
-            <span class="rail-count mono tabular" id="rail-count-instances">4</span>
-          </button>
-          <button class="rail-item" type="button" data-nav="browse">
-            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="8" cy="8" r="4.8"/>
-              <path d="M11.6 11.6L15 15"/>
-            </svg>
-            <span class="rail-label">Content</span>
+            <span class="rail-label">Play</span>
           </button>
           <button class="rail-item" type="button" data-nav="skins">
             <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -142,18 +104,25 @@
               <path d="M5.5 8h7l1.5 3.5-2 .6v3.4H6v-3.4l-2-.6L5.5 8Z"/>
             </svg>
             <span class="rail-label">Wardrobe</span>
-            <span class="rail-count mono tabular" id="rail-count-skins">4</span>
           </button>
-        </div>
-
-        <div class="rail-group">
-          <div class="rail-group-label">SYSTEM</div>
           <button class="rail-item" type="button" data-nav="settings">
             <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="9" cy="9" r="2.4"/>
               <path d="M9 2.5v1.6M9 13.9v1.6M2.5 9h1.6M13.9 9h1.6M4.4 4.4l1.1 1.1M12.5 12.5l1.1 1.1M13.6 4.4l-1.1 1.1M5.5 12.5l-1.1 1.1"/>
             </svg>
             <span class="rail-label">Settings</span>
+          </button>
+        </div>
+
+        <div class="rail-group rail-group-advanced" id="rail-advanced-group" hidden>
+          <div class="rail-group-label">ADVANCED</div>
+          <button class="rail-item" type="button" data-nav="modpack">
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 2.2l6.2 3.5v6.6L9 15.8l-6.2-3.5V5.7L9 2.2Z"/>
+              <path d="M2.8 5.7L9 9.2l6.2-3.5M9 9.2v6.6"/>
+            </svg>
+            <span class="rail-label">Modpack</span>
+            <span class="rail-count mono tabular" id="rail-count-mods">0</span>
           </button>
           <button class="rail-item" type="button" data-nav="logs">
             <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -165,30 +134,18 @@
           </button>
         </div>
       </nav>
-
-      <div class="rail-footer">
-        <button id="rail-nation-btn" class="rail-nation" type="button" title="Cycle attuned nation">
-          <span class="rail-nation-dot" aria-hidden="true"></span>
-          <span class="rail-nation-meta">
-            <span class="rail-nation-kicker">ATTUNED NATION</span>
-            <span class="rail-nation-name" id="rail-nation-name">Aquaris · Water</span>
-          </span>
-        </button>
-      </div>
     </aside>
 
     <!-- Scrollable Main Workspace -->
     <main id="app-main" class="app-main" tabindex="-1">
       <section id="view-portal" class="app-view is-active" data-view="portal"></section>
-      <section id="view-seasons" class="app-view" data-view="seasons"></section>
-      <section id="view-library" class="app-view" data-view="library"></section>
-      <section id="view-browse" class="app-view" data-view="browse"></section>
       <section id="view-skins" class="app-view" data-view="skins"></section>
       <section id="view-settings" class="app-view" data-view="settings"></section>
+      <section id="view-modpack" class="app-view" data-view="modpack"></section>
       <section id="view-logs" class="app-view" data-view="logs"></section>
     </main>
 
-    <!-- Persistent 72px Launch & Telemetry Dock -->
+    <!-- Persistent 68px Launch & Status Dock -->
     <footer id="app-dock" class="app-dock">
       <div class="dock-left">
         <button id="dock-account-btn" class="dock-account" type="button" data-open-modal="accounts" title="Manage accounts">
@@ -204,17 +161,14 @@
       </div>
 
       <div class="dock-center">
-        <div class="dock-instance-wrap">
-          <label class="dock-field-label" for="dock-instance-select">INSTANCE</label>
-          <div class="dock-select-box">
-            <select id="dock-instance-select" class="dock-select" aria-label="Active instance"></select>
-            <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 4.5l3 3 3-3"/>
-            </svg>
-          </div>
-        </div>
+        <button id="dock-pack-btn" class="dock-pack-pill" type="button" title="Season IV · Fabric 1.21.4">
+          <span class="dock-pack-dot" aria-hidden="true"></span>
+          <span class="dock-pack-name">Season IV</span>
+          <span class="dock-pack-sep" aria-hidden="true">&middot;</span>
+          <span class="dock-pack-ver mono tabular">Fabric 1.21.4</span>
+        </button>
 
-        <button id="dock-queue-btn" class="dock-queue-btn" type="button" aria-expanded="false" aria-controls="download-drawer">
+        <button id="dock-queue-btn" class="dock-queue-btn" type="button" aria-expanded="false" aria-controls="download-drawer" title="Transfer queue">
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 2.5v7.8M5 7.4l3 3 3-3M3 13h10"/>
           </svg>
@@ -235,7 +189,7 @@
           <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
             <path d="M4.2 2.8v10.4L12.8 8 4.2 2.8Z"/>
           </svg>
-          <span id="dock-launch-label">ENTER SEASON IV</span>
+          <span id="dock-launch-label">PLAY SEASON IV</span>
         </button>
       </div>
     </footer>
