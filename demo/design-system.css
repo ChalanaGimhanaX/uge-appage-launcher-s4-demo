@@ -101,6 +101,95 @@ a {
   grid-template-columns: 64px minmax(0, 1fr);
 }
 
+/* Add Mod Modal */
+.addmod-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.addmod-toolbar .field-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.addmod-import {
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.addmod-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.addmod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.addmod-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.addmod-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.addmod-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cream-bright);
+}
+
+.addmod-cat {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+}
+
+.addmod-ver {
+  font-size: 10.5px;
+  color: var(--muted-dim);
+}
+
+.addmod-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.addmod-done {
+  font-size: 11px;
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.addmod-empty {
+  padding: 20px 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-dim);
+}
+
 /* Global dark scrollbars */
 * {
   scrollbar-width: thin;

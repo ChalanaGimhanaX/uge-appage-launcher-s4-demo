@@ -575,18 +575,18 @@
         memoryMb: 6144,
         notes: "Official Season IV Four Elemental Nations pack with proximity voice and skin sync.",
         mods: [
-          { name: "Fabric API", file: "fabric-api-0.114.2+1.21.4.jar", author: "modmuss50", version: "0.114.2", enabled: true, category: "Mods" },
-          { name: "Simple Voice Chat", file: "voicechat-fabric-1.21.4-2.5.26.jar", author: "henkelmax", version: "2.5.26", enabled: true, category: "Mods" },
-          { name: "Sodium", file: "sodium-fabric-0.6.5+mc1.21.4.jar", author: "jellysquid3", version: "0.6.5", enabled: true, category: "Mods" },
-          { name: "Iris Shaders", file: "iris-fabric-1.8.1+mc1.21.4.jar", author: "coderbot", version: "1.8.1", enabled: true, category: "Mods" },
-          { name: "CustomSkinLoader", file: "CustomSkinLoader_Fabric-14.22.jar", author: "xfl03", version: "14.22", enabled: true, category: "Mods" },
-          { name: "Lithium", file: "lithium-fabric-0.14.6+mc1.21.4.jar", author: "jellysquid3", version: "0.14.6", enabled: true, category: "Mods" },
+          { name: "Fabric API", file: "fabric-api-0.114.2+1.21.4.jar", author: "modmuss50", version: "0.114.2", enabled: true, category: "Mods", official: true, required: true },
+          { name: "Simple Voice Chat", file: "voicechat-fabric-1.21.4-2.5.26.jar", author: "henkelmax", version: "2.5.26", enabled: true, category: "Mods", official: true, required: true },
+          { name: "Sodium", file: "sodium-fabric-0.6.5+mc1.21.4.jar", author: "jellysquid3", version: "0.6.5", enabled: true, category: "Mods", official: true },
+          { name: "Iris Shaders", file: "iris-fabric-1.8.1+mc1.21.4.jar", author: "coderbot", version: "1.8.1", enabled: true, category: "Mods", official: true },
+          { name: "CustomSkinLoader", file: "CustomSkinLoader_Fabric-14.22.jar", author: "xfl03", version: "14.22", enabled: true, category: "Mods", official: true, required: true },
+          { name: "Lithium", file: "lithium-fabric-0.14.6+mc1.21.4.jar", author: "jellysquid3", version: "0.14.6", enabled: true, category: "Mods", official: true },
           { name: "Distant Horizons", file: "DistantHorizons-2.2.1-a-1.21.4.jar", author: "James_Seibel", version: "2.2.1", enabled: false, category: "Mods" },
-          { name: "Uge Nations UI", file: "uge-nations-hud-1.4.0.zip", author: "Uge Appage", version: "1.4.0", enabled: true, category: "Resource Packs" },
+          { name: "Uge Nations UI", file: "uge-nations-hud-1.4.0.zip", author: "Uge Appage", version: "1.4.0", enabled: true, category: "Resource Packs", official: true },
           { name: "Faithful 32x", file: "Faithful-32x-1.21.4.zip", author: "FaithfulTeam", version: "1.21.4", enabled: false, category: "Resource Packs" },
           { name: "Complementary Unbound", file: "ComplementaryUnbound_r5.4.zip", author: "EminGT", version: "r5.4", enabled: true, category: "Shaders" },
           { name: "BSL Shaders", file: "BSL_v8.4.zip", author: "CaptTatsu", version: "8.4", enabled: false, category: "Shaders" },
-          { name: "Nation Waystones", file: "nation-waystones-s4.zip", author: "Uge Appage", version: "4.0", enabled: true, category: "Data Packs" }
+          { name: "Nation Waystones", file: "nation-waystones-s4.zip", author: "Uge Appage", version: "4.0", enabled: true, category: "Data Packs", official: true }
         ],
         worlds: [
           { name: "Elemental Testbench", mode: "Creative", size: "48.2 MB", modified: "2 days ago" },
@@ -985,6 +985,44 @@
     emit("instances", state.instances);
   }
 
+  function addMod(instanceId, modObj) {
+    var inst = getInstance(instanceId || state.defaultInstanceId);
+    if (!inst || !modObj) return null;
+    if (!Array.isArray(inst.mods)) inst.mods = [];
+    var entry = {
+      name: String(modObj.name || "Custom Mod").trim() || "Custom Mod",
+      file: String(modObj.file || (String(modObj.name || "mod").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".jar")),
+      author: String(modObj.author || "Community"),
+      version: String(modObj.version || "1.21.4"),
+      enabled: modObj.enabled !== false,
+      category: String(modObj.category || "Mods"),
+      official: !!modObj.official,
+      required: !!modObj.required
+    };
+    inst.mods.push(entry);
+    updateRailCounts();
+    log("SYNC", "Added " + entry.file + " to '" + inst.name + "'.");
+    toast("Added " + entry.name);
+    emit("instances", state.instances);
+    return entry;
+  }
+
+  function removeMod(instanceId, modIndex) {
+    var inst = getInstance(instanceId || state.defaultInstanceId);
+    if (!inst || !inst.mods || !inst.mods[modIndex]) return false;
+    var mod = inst.mods[modIndex];
+    if (mod.required) {
+      toast(mod.name + " is required for Season IV");
+      return false;
+    }
+    inst.mods.splice(modIndex, 1);
+    updateRailCounts();
+    log("SYNC", "Removed " + mod.file + " from '" + inst.name + "'.");
+    toast("Removed " + mod.name);
+    emit("instances", state.instances);
+    return true;
+  }
+
   function toggleMod(instanceId, modIndex) {
     var inst = getInstance(instanceId);
     if (!inst || !inst.mods || !inst.mods[modIndex]) return;
@@ -1036,10 +1074,10 @@
     if (advGroup) advGroup.hidden = !enabled;
     var packBtn = document.getElementById("dock-pack-btn");
     if (packBtn) {
-      packBtn.classList.toggle("is-clickable", enabled);
-      packBtn.title = enabled ? "Open Modpack view" : "Season IV · Fabric 1.21.4";
+      packBtn.classList.add("is-clickable");
+      packBtn.title = "Open Mod Manager";
     }
-    if (!enabled && (state.view === "modpack" || state.view === "logs")) {
+    if (!enabled && state.view === "logs") {
       navigate("settings");
     }
   }
@@ -1464,6 +1502,7 @@
     if (id === "accounts") renderAccountsModal(host);
     else if (id === "updater") renderUpdaterModal(host);
     else if (id === "whatsnew") renderWhatsNewModal(host);
+    else if (id === "add-mod") renderAddModModal(host);
     else return;
     host.hidden = false;
 
@@ -1680,6 +1719,131 @@
     paint();
   }
 
+  var ADD_MOD_CATALOG = [
+    { name: "Mod Menu", author: "Prospector", version: "13.0.1", file: "modmenu-13.0.1.jar", category: "Mods", desc: "Adds a clean mods configuration screen in-game.", sizeMb: 0.9 },
+    { name: "AppleSkin", author: "squeek502", version: "3.0.6", file: "appleskin-fabric-mc1.21.3-3.0.6.jar", category: "Mods", desc: "Shows saturation and hunger values on the HUD.", sizeMb: 0.2 },
+    { name: "Jade", author: "Snownee", version: "17.2.2", file: "Jade-1.21.4-Fabric-17.2.2.jar", category: "Mods", desc: "Lightweight tooltip showing what block or entity you look at.", sizeMb: 0.7 },
+    { name: "Zoomify", author: "isXander", version: "2.14.2", file: "Zoomify-2.14.2+1.21.3.jar", category: "Mods", desc: "Smooth, customizable spyglass-style zoom.", sizeMb: 1.4 },
+    { name: "Entity Culling", author: "tr7zw", version: "1.7.2", file: "entityculling-fabric-1.7.2-mc1.21.4.jar", category: "Mods", desc: "Skips rendering hidden entities and block entities.", sizeMb: 0.3 },
+    { name: "FerriteCore", author: "malte0811", version: "7.1.1", file: "ferritecore-7.1.1-fabric.jar", category: "Mods", desc: "Reduces Minecraft memory usage significantly.", sizeMb: 0.1 },
+    { name: "Continuity", author: "PepperCode1", version: "3.0.0", file: "continuity-3.0.0+1.21.4.jar", category: "Mods", desc: "Connected textures for glass, sandstone, and bookshelves.", sizeMb: 0.8 },
+    { name: "MakeUp - Ultra Fast", author: "XavierFST", version: "9.1a", file: "MakeUp-UltraFast-9.1a.zip", category: "Shaders", desc: "High-FPS shaders tuned for survival gameplay.", sizeMb: 0.5 },
+    { name: "Fresh Animations", author: "FreshLX", version: "1.9.3", file: "FreshAnimations_v1.9.3.zip", category: "Resource Packs", desc: "Dynamic mob animations with expressive movement.", sizeMb: 1.1 }
+  ];
+
+  function renderAddModModal(host) {
+    var query = "";
+    var inst = getInstance(state.defaultInstanceId);
+
+    function isInstalled(item) {
+      var list = (inst && inst.mods) || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].name.toLowerCase() === item.name.toLowerCase() || list[i].file === item.file) return true;
+      }
+      return false;
+    }
+
+    function paint() {
+      var q = query.trim().toLowerCase();
+      var matches = ADD_MOD_CATALOG.filter(function (item) {
+        if (!q) return true;
+        return (item.name + " " + item.author + " " + item.category + " " + item.desc).toLowerCase().indexOf(q) !== -1;
+      });
+
+      var rows = matches.map(function (item, idx) {
+        var installed = isInstalled(item);
+        return '<div class="addmod-row">'
+          + '<div class="addmod-info">'
+          + '<div class="addmod-title-line">'
+          + '<strong class="addmod-name">' + escapeHtml(item.name) + '</strong>'
+          + '<span class="addmod-cat">' + escapeHtml(item.category) + '</span>'
+          + '<span class="addmod-ver mono">v' + escapeHtml(item.version) + '</span>'
+          + '</div>'
+          + '<div class="addmod-desc">' + escapeHtml(item.desc) + ' · ' + escapeHtml(item.author) + '</div>'
+          + '</div>'
+          + (installed
+            ? '<span class="mono addmod-done">Installed</span>'
+            : '<button class="btn-primary btn-xs" type="button" data-install-idx="' + idx + '">Install</button>')
+          + '</div>';
+      }).join("");
+
+      host.innerHTML = '<div class="modal-backdrop"><div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="Add Mod">'
+        + '<div class="modal-head">'
+        + '<div><span class="modal-kicker">Season IV · Fabric 1.21.4</span><h2 class="modal-title">Add Mod or Pack</h2></div>'
+        + '<button class="tb-icon-btn" type="button" data-modal-close aria-label="Close">' + modalCloseSvg() + '</button>'
+        + '</div>'
+        + '<div class="modal-body">'
+        + '<div class="addmod-toolbar">'
+        + '<input id="addmod-search" class="field-input" type="search" placeholder="Search curated Fabric 1.21.4 addons..." value="' + escapeHtml(query) + '">'
+        + '<label class="btn-secondary btn-xs addmod-import" for="addmod-file-input">Import .jar / .zip<input id="addmod-file-input" type="file" accept=".jar,.zip" hidden></label>'
+        + '</div>'
+        + '<div class="addmod-list">' + (rows || '<div class="addmod-empty">No addons match your search.</div>') + '</div>'
+        + '</div>'
+        + '<div class="modal-foot"><button class="btn-secondary" type="button" data-modal-close>Done</button></div>'
+        + '</div></div>';
+
+      var backdrop = host.querySelector(".modal-backdrop");
+      backdrop.addEventListener("click", function (ev) { if (ev.target === backdrop) closeModal(); });
+      host.querySelectorAll("[data-modal-close]").forEach(function (b) { b.addEventListener("click", closeModal); });
+
+      var searchEl = host.querySelector("#addmod-search");
+      if (searchEl) {
+        searchEl.addEventListener("input", function () {
+          var pos = searchEl.selectionStart;
+          query = searchEl.value;
+          paint();
+          var next = host.querySelector("#addmod-search");
+          if (next) {
+            next.focus();
+            try { next.setSelectionRange(pos, pos); } catch (err) {}
+          }
+        });
+      }
+
+      var fileEl = host.querySelector("#addmod-file-input");
+      if (fileEl) {
+        fileEl.addEventListener("change", function () {
+          var file = fileEl.files && fileEl.files[0];
+          if (!file) return;
+          var isZip = /\.zip$/i.test(file.name);
+          var cleanName = file.name.replace(/\.(jar|zip)$/i, "").replace(/[_-]+/g, " ").trim() || file.name;
+          addMod(inst.id, {
+            name: cleanName,
+            file: file.name,
+            author: "Local Import",
+            version: "local",
+            category: isZip ? "Resource Packs" : "Mods",
+            enabled: true
+          });
+          fileEl.value = "";
+          paint();
+        });
+      }
+
+      host.querySelectorAll("[data-install-idx]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var item = matches[parseInt(btn.getAttribute("data-install-idx"), 10)];
+          if (!item) return;
+          btn.disabled = true;
+          btn.textContent = "Queued…";
+          enqueueDownload(item.name + " (" + item.version + ")", item.sizeMb, function () {
+            addMod(inst.id, {
+              name: item.name,
+              file: item.file,
+              author: item.author,
+              version: item.version,
+              category: item.category,
+              enabled: true
+            });
+            if (!host.hidden && host.querySelector(".addmod-list")) paint();
+          });
+        });
+      });
+    }
+
+    paint();
+  }
+
   function renderWhatsNewModal(host) {
     host.innerHTML = '<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="Release Notes">'
       + '<div class="modal-head">'
@@ -1871,13 +2035,11 @@
       });
     }
 
-    // Dock pack pill opens Modpack when Advanced Mode is active
+    // Dock pack pill always opens the Mod Manager
     var packBtn = document.getElementById("dock-pack-btn");
     if (packBtn) {
       packBtn.addEventListener("click", function () {
-        if (state.settings.advancedMode) {
-          navigate("modpack");
-        }
+        navigate("modpack");
       });
     }
 
@@ -1973,6 +2135,8 @@
     createInstance: createInstance,
     setDefaultInstance: setDefaultInstance,
     selectInstance: selectInstance,
+    addMod: addMod,
+    removeMod: removeMod,
     toggleMod: toggleMod,
     addServer: addServer,
     removeServer: removeServer,

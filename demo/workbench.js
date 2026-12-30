@@ -212,6 +212,7 @@
     dragStartYaw: 0,
     dragStartPitch: 0,
 
+    modpackCat: "All",
     modpackQuery: "",
     logFilter: "ALL",
     logQuery: "",
@@ -1897,7 +1898,7 @@
         '<div class="wb-setting-row">' +
           "<div>" +
             '<span class="wb-setting-label">Advanced Mode</span>' +
-            '<span class="wb-setting-desc">Show the curated Modpack list and live Console telemetry tabs in the sidebar.</span>' +
+            '<span class="wb-setting-desc">Show the live Console telemetry tab in the sidebar.</span>' +
           "</div>" +
           '<button type="button" role="switch" aria-checked="' + (settings.advancedMode ? "true" : "false") + '" aria-label="Toggle Advanced Mode" class="wb-switch' + (settings.advancedMode ? " is-on" : "") + '" id="wb-set-advanced">' +
             '<span class="wb-switch-thumb"></span>' +
@@ -2025,7 +2026,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     VIEW: #view-modpack ("Modpack" — Advanced Mode only)
+     VIEW: #view-modpack ("Mods" — Season IV Mod Manager)
      ------------------------------------------------------------------------ */
   function renderModpack() {
     var root = document.getElementById("view-modpack");
@@ -2039,33 +2040,65 @@
       mods: []
     };
     var mods = Array.isArray(inst.mods) ? inst.mods : [];
+    var cats = ["All", "Mods", "Resource Packs", "Shaders", "Data Packs"];
     var q = ui.modpackQuery.trim().toLowerCase();
+
+    var catCounts = { All: mods.length };
+    mods.forEach(function (m) {
+      var c = m.category || "Mods";
+      catCounts[c] = (catCounts[c] || 0) + 1;
+    });
+
     var filtered = mods
       .map(function (m, idx) { return { mod: m, idx: idx }; })
       .filter(function (entry) {
+        var c = entry.mod.category || "Mods";
+        if (ui.modpackCat !== "All" && c !== ui.modpackCat) return false;
         if (!q) return true;
-        var hay = (entry.mod.name + " " + (entry.mod.file || "") + " " + (entry.mod.author || "") + " " + (entry.mod.category || "")).toLowerCase();
+        var hay = (entry.mod.name + " " + (entry.mod.file || "") + " " + (entry.mod.author || "") + " " + c).toLowerCase();
         return hay.indexOf(q) !== -1;
       });
 
     var enabledCount = mods.filter(function (m) { return m.enabled !== false; }).length;
 
+    var catTabsHtml = cats
+      .map(function (cat) {
+        var active = ui.modpackCat === cat;
+        var count = catCounts[cat] || 0;
+        return (
+          '<button type="button" class="wb-tab' + (active ? " is-active" : "") + '" data-mp-cat="' + esc(cat) + '" role="tab" aria-selected="' + (active ? "true" : "false") + '">' +
+            esc(cat) + ' <span class="wb-tab-count">' + count + "</span>" +
+          "</button>"
+        );
+      })
+      .join("");
+
     var rowsHtml = filtered
       .map(function (entry) {
         var m = entry.mod;
         var on = m.enabled !== false;
+        var badge = m.required
+          ? '<span class="wb-mp-badge is-core">Core</span>'
+          : (m.official ? '<span class="wb-mp-badge">Official</span>' : "");
+        var removeBtn = m.required
+          ? ""
+          : '<button type="button" class="wb-mp-del" data-mp-remove="' + entry.idx + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">' + ICONS.trash + "</button>";
         return (
           '<div class="wb-mp-row' + (on ? "" : " is-disabled") + '">' +
             '<div class="wb-mp-info">' +
               '<div class="wb-mp-title-line">' +
                 '<span class="wb-mp-name">' + esc(m.name) + "</span>" +
-                '<span class="wb-mp-cat">' + esc(m.category || "Mod") + "</span>" +
+                badge +
+                '<span class="wb-mp-cat">' + esc(m.category || "Mods") + "</span>" +
               "</div>" +
-              '<span class="wb-mp-file mono">' + esc(m.file || "") + (m.author ? " · " + esc(m.author) : "") + "</span>" +
+              '<span class="wb-mp-file mono">' + esc(m.file || "") + (m.author ? " · " + esc(m.author) : "") + (m.version && m.version !== "local" ? " · v" + esc(m.version) : "") + "</span>" +
             "</div>" +
-            '<button type="button" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="Toggle ' + esc(m.name) + '" class="wb-switch' + (on ? " is-on" : "") + '" data-mp-toggle="' + entry.idx + '">' +
-              '<span class="wb-switch-thumb"></span>' +
-            "</button>" +
+            '<div class="wb-mp-actions">' +
+              removeBtn +
+              '<button type="button" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="Toggle ' + esc(m.name) + '" class="wb-switch' + (on ? " is-on" : "") + '" data-mp-toggle="' + entry.idx + '">' +
+                '<span class="wb-switch-thumb"></span>' +
+              "</button>" +
+            "</div>" +
           "</div>"
         );
       })
@@ -2075,26 +2108,41 @@
       '<div class="wb-modpack">' +
         '<header class="wb-modpack-head">' +
           "<div>" +
-            '<span class="wb-kicker">Season IV Pack · Fabric ' + esc(inst.version || "1.21.4") + "</span>" +
+            '<span class="wb-kicker">Season IV · Fabric ' + esc(inst.version || "1.21.4") + "</span>" +
             '<div class="wb-title-row">' +
-              '<h1 class="wb-heading">Modpack</h1>' +
+              '<h1 class="wb-heading">Mods</h1>' +
               '<span class="wb-counter">' + enabledCount + " / " + mods.length + " enabled</span>" +
             "</div>" +
           "</div>" +
-          '<button type="button" class="wb-btn" id="wb-mp-sync">' +
-            ICONS.refresh + "<span>Verify / Sync Pack</span>" +
-          "</button>" +
+          '<div class="wb-mp-head-actions">' +
+            '<button type="button" class="wb-btn wb-btn-ghost" id="wb-mp-sync">' +
+              ICONS.refresh + "<span>Sync Pack</span>" +
+            "</button>" +
+            '<button type="button" class="wb-btn wb-btn-accent" id="wb-mp-add">' +
+              ICONS.plus + "<span>Add Mod</span>" +
+            "</button>" +
+          "</div>" +
         "</header>" +
         '<div class="wb-modpack-bar">' +
-          '<div class="wb-search-wrap" style="padding:6px 0;max-width:340px;width:100%">' +
+          '<div class="wb-mp-tabs" role="tablist" aria-label="Addon categories">' +
+            catTabsHtml +
+          "</div>" +
+          '<div class="wb-search-wrap" style="padding:4px 0;max-width:250px;width:100%">' +
             ICONS.search +
-            '<input type="search" id="wb-mp-search" class="wb-input" style="height:30px" placeholder="Filter mods, shaders, packs..." value="' + esc(ui.modpackQuery) + '" />' +
+            '<input type="search" id="wb-mp-search" class="wb-input" style="height:28px" placeholder="Filter mods, shaders, packs..." value="' + esc(ui.modpackQuery) + '" />' +
           "</div>" +
         "</div>" +
         '<div class="wb-mp-list">' +
-          (rowsHtml || '<div class="wb-empty" style="border-bottom:0">No mods match your filter.</div>') +
+          (rowsHtml || '<div class="wb-empty" style="border-bottom:0">No mods or packs match this filter.</div>') +
         "</div>" +
       "</div>";
+
+    var addBtn = root.querySelector("#wb-mp-add");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        App.openModal("add-mod");
+      });
+    }
 
     var syncBtn = root.querySelector("#wb-mp-sync");
     if (syncBtn) {
@@ -2108,6 +2156,13 @@
         }
       });
     }
+
+    root.querySelectorAll("[data-mp-cat]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        ui.modpackCat = tab.getAttribute("data-mp-cat") || "All";
+        renderModpack();
+      });
+    });
 
     var searchEl = root.querySelector("#wb-mp-search");
     if (searchEl) {
@@ -2128,6 +2183,15 @@
         var idx = parseInt(btn.getAttribute("data-mp-toggle"), 10);
         if (!isNaN(idx) && typeof App.toggleMod === "function") {
           App.toggleMod(inst.id, idx);
+        }
+      });
+    });
+
+    root.querySelectorAll("[data-mp-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-mp-remove"), 10);
+        if (!isNaN(idx) && typeof App.removeMod === "function") {
+          App.removeMod(inst.id, idx);
         }
       });
     });
